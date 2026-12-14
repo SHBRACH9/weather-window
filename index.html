@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#2a2420">
+<meta name="theme-color" content="#1e6870">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <title>החלון שלי</title>
 <meta name="claude:search" content="A cozy room with a real-proportioned window onto a seaside city, mountains and palms, showing live weather: rain, storms, snow, sunrise and sunset. Everything in the room is clickable: a lamp, a retro radio for sounds, a wall clock for a day-long time-lapse, the window handle to open it, the roller-shutter strap to drag, a thermometer and a picture frame for your own photo, plus a sticky note with what to wear.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,13 +25,17 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #tag{position:fixed;top:2.2vh;inset-inline:0;text-align:center;z-index:2;pointer-events:none;transition:color .6s}
 #tag h1{direction:ltr;unicode-bidi:isolate;margin:0;font-size:clamp(34px,6vh,58px);line-height:1;font-weight:800;letter-spacing:-.01em}
 #tipline{font-size:14px!important;opacity:.75!important}
-@media(min-width:640px){#tag{inset-inline:auto;inset-inline-start:22px;top:18px;text-align:start;max-width:calc(18vw - 10px)}#tag h1{font-size:clamp(32px,4vw,52px)}}
+#fc{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}#fc .fd{background:#fffdf6;color:#3a2a1f;border-radius:8px;padding:5px 2px 6px;width:40px;text-align:center;box-shadow:0 3px 8px #0003;display:grid;justify-items:center;font-size:13px;line-height:1.15;position:relative}
+#fc .fd::before{content:'';position:absolute;top:-4px;width:8px;height:8px;border-radius:50%;background:#c4562f;box-shadow:0 1px 2px #0005}
+#fc .fd b{font-weight:700;font-size:12px}#fc .fd span{font-weight:700}#fc .fd small{opacity:.6}
+@media(max-width:639px){#fc{display:none!important}}
+@media(min-width:640px){#tag{inset-inline:auto;inset-inline-start:22px;top:18px;text-align:start;max-width:max(18vw,232px)}#tag h1{font-size:clamp(32px,4vw,52px)}}
 #tag p{margin:4px 0 0;font-size:clamp(15px,2.1vh,19px);font-weight:500;opacity:.85}
 #tip2{position:fixed;pointer-events:none;background:#1d1a17e6;color:#fff;font-size:14px;padding:5px 11px;border-radius:14px;opacity:0;transition:opacity .15s;white-space:nowrap;z-index:3}
 #hello{position:fixed;bottom:4vh;inset-inline:0;margin:auto;width:max-content;max-width:92vw;text-align:center;background:#1d1a17d9;color:#fff;padding:9px 18px;border-radius:22px;font-size:15px;pointer-events:none;transition:opacity 1.2s}
 </style>
 <canvas id="c" aria-label="חדר עם חלון למזג האוויר"></canvas>
-<div id="tag"><h1 id="big">--°</h1><p id="sub">מאתר מיקום…</p><p id="tipline"></p></div>
+<div id="tag"><h1 id="big">--°</h1><p id="sub">מאתר מיקום…</p><p id="tipline"></p><div id="fc" hidden></div></div>
 <div id="tip2"></div>
 <div id="hello">הכול בחדר לחיץ: המנורה, הרדיו, השעון, ידית החלון ורצועת התריס</div>
 <style>
@@ -92,6 +98,8 @@ h2{margin:0;font-size:13px;font-weight:500;color:var(--soft)}
   <div class="seg" id="conds"></div>
   <label>שעה <input id="hour" type="range" min="0" max="23.9" step="0.1" value="17.6"><output id="ho"></output></label>
   <label>טמפרטורה <input id="temp" type="range" min="-5" max="42" step="1" value="22"><output id="to"></output></label>
+  <h2>אפליקציה למחשב</h2>
+  <div class="row"><button id="bInstall" hidden>התקנה כאפליקציה במחשב</button><span id="instHint" style="font-size:13px;color:var(--soft)">בכרום או באדג׳: לחצו על סמל ההתקנה בצד שורת הכתובת, או בתפריט ⋮ על "התקנת אפליקציה".</span></div>
   <small>נתוני מזג אוויר: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></small>
   <input type="file" id="file" accept="image/*" hidden>
 </div>
@@ -498,7 +506,7 @@ function room(dt,now){
   }
   // wall clock
   { const space=VW-(ox+ow+tr+cw*.95);let r,cx,cy;
-    if(space>110){r=Math.min(84,space*.42);cx=VW-space/2;cy=Math.max(oy,118)+r}else{r=34;cx=r+12;cy=r+12}
+    if(space>110){r=Math.min(84,space*.42);cx=VW-space/2;const tb=$('tag').getBoundingClientRect().bottom;cy=Math.max(oy,tb+14)+r}else{r=34;cx=r+12;cy=r+12}
     m.save();m.shadowColor='rgba(0,0,0,.25)';m.shadowBlur=10;m.shadowOffsetY=3;m.fillStyle=F([60,48,40]);m.beginPath();m.arc(cx,cy,r,0,7);m.fill();m.restore();
     m.fillStyle=F([250,247,240]);m.beginPath();m.arc(cx,cy,r*.86,0,7);m.fill();m.strokeStyle=F([60,48,40]);
     for(let i=0;i<12;i++){const a=i/12*Math.PI*2;m.lineWidth=i%3?1:2;m.beginPath();m.moveTo(cx+Math.sin(a)*r*.68,cy-Math.cos(a)*r*.68);m.lineTo(cx+Math.sin(a)*r*.78,cy-Math.cos(a)*r*.78);m.stroke()}
@@ -528,12 +536,25 @@ function room(dt,now){
 }
 // ---------- loop
 let last=performance.now();
-function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(S.lapse){S.hour=(S.hour+dt*.4)%24;hourUI()}
+function loop(now){const dt=Math.min((now-last)/1000,.05);last=now;if(S.lapse)lapseTick(dt);
   if(L){scene(dt,now);room(dt,now)}audioTick();requestAnimationFrame(loop)}
 
 // ---------- interaction
+let FC=null,CUR=null,lapseFC=false,lapseEl=0,lapseT0=null,lapseI=-1;
+function lapseTick(dt){if(!lapseFC){S.hour=(S.hour+dt*.4)%24;hourUI();return}
+  lapseEl+=dt*.4;if(lapseEl>=24)lapseEl=0;const t=new Date(lapseT0.getTime()+lapseEl*3600e3);S.clock=t.getHours()+t.getMinutes()/60;S.hour=Math.min(23.9,solar(S.clock));
+  const key=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')+'T'+String(t.getHours()).padStart(2,'0')+':00',i=FC.hourly.time.indexOf(key);
+  if(i>=0&&i!==lapseI){lapseI=i;const nc=codeCond(FC.hourly.weather_code[i]);if(nc!==S.cond)birds.length=0;S.cond=nc;S.temp=Math.round(FC.hourly.temperature_2m[i]);ui()}else hourUI()}
+const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+function wIcon(c){const sun='<circle cx="12" cy="12" r="5" fill="#f2b632"/>',cl='<path d="M7 18h10a4 4 0 0 0 0-8 5 5 0 0 0-9.6 1.5A3.3 3.3 0 0 0 7 18z" fill="#c9d3df"/>';
+  const k=codeCond(c),body=k==='sun'?sun:k==='cloud'?'<circle cx="9" cy="9" r="4" fill="#f2b632"/>'+cl:k==='rain'?cl+'<path d="M9 20l-1 3M13 20l-1 3M17 20l-1 3" stroke="#3d8fd6" stroke-width="1.6" stroke-linecap="round"/>':k==='snow'?cl+'<circle cx="9" cy="21.5" r="1.2" fill="#9fc6ea"/><circle cx="13" cy="22.5" r="1.2" fill="#9fc6ea"/><circle cx="17" cy="21.5" r="1.2" fill="#9fc6ea"/>':cl+'<path d="M13 18l-2 4h3l-2 4" stroke="#f2b632" stroke-width="1.8" fill="none" stroke-linejoin="round"/>';
+  return `<svg viewBox="0 0 24 26" width="26" height="28" aria-hidden="true">${body}</svg>`}
+function renderFC(){const el=$('fc');if(!FC||!FC.daily){el.hidden=true;return}el.hidden=false;const d=FC.daily;
+  el.innerHTML=d.time.slice(0,5).map((t,i)=>{const dt=new Date(t+'T12:00');return `<div class="fd"><b>${i?DAYS[dt.getDay()]:'היום'}</b>${wIcon(d.weather_code[i])}<span>${Math.round(d.temperature_2m_max[i])}°</span><small>${Math.round(d.temperature_2m_min[i])}°</small></div>`}).join('')}
 function toggle(k){S[k]=!S[k];const b={open:'bOpen',lamp:'bLamp',lapse:'bLapse',sound:'snd'}[k];if(b)$(b).setAttribute('aria-pressed',S[k]);
-  if(k==='sound'){try{if(!ac)initAudio();ac.resume()}catch(e){}}if(k==='lapse'){if(S.lapse)manual();else{S.live=true;$('live').textContent='מזג אוויר חי';syncTime();ui()}}hide()}
+  if(k==='sound'){try{if(!ac)initAudio();ac.resume()}catch(e){}}if(k==='lapse'){if(S.lapse){if(S.live&&FC){lapseFC=true;lapseEl=0;lapseT0=new Date();lapseI=-1}else{lapseFC=false;manual()}}else{if(lapseFC&&CUR){S.cond=CUR.cond;S.temp=CUR.temp}lapseFC=false;S.live=true;$('live').textContent='מזג אוויר חי';syncTime();ui()}}hide()}
+document.addEventListener('pointerdown',e=>{const t=e.target;if(t===cv)return;for(const [pid,bid] of [['drawer','gear'],['views','vbtn']]){const pn=$(pid);if(!pn.hidden&&!pn.contains(t)&&!$(bid).contains(t))pid==='drawer'?openDrawer(false):openViews(false)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){openDrawer(false);openViews(false)}});
 function openDrawer(v){$('drawer').hidden=!v;$('gear').setAttribute('aria-expanded',v)}
 $('themes').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button data-t="${k}" aria-pressed="${t===T}">${t.name}</button>`).join('');
 $('themes').onclick=e=>{const k=e.target.dataset.t;if(!k)return;T=THEMES[k];room.light=null;try{localStorage.setItem('room-theme',k)}catch(err){}for(const b of $('themes').children)b.setAttribute('aria-pressed',b.dataset.t===k)};
@@ -547,7 +568,7 @@ let mode=null,down=null,moved=false;
 function wipe(x,y){x-=L.sx;y-=L.sy;fg.globalCompositeOperation='destination-out';const rg=fg.createRadialGradient(x,y,0,x,y,26);rg.addColorStop(0,'rgba(0,0,0,1)');rg.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=rg;fg.beginPath();fg.arc(x,y,26,0,7);fg.fill()}
 function strapTo(y){const s=L.strap,f=(y-s.top-10)/(s.reel-s.top-26);S.shut=S.shutT=Math.max(0,Math.min(1,1-f));$('bShut').textContent=S.shut>.5?'פתיחת התריס':'סגירת התריס';
   if(ac&&S.sound&&performance.now()-clickT>60){clickT=performance.now();rattle()}}
-cv.addEventListener('pointerdown',e=>{const [x,y]=pos(e);down=[x,y];moved=false;hide();try{if(!ac)initAudio();ac.resume()}catch(err){}
+cv.addEventListener('pointerdown',e=>{if(!$('drawer').hidden||!$('views').hidden){openDrawer(false);openViews(false);down=null;mode=null;return}const [x,y]=pos(e);down=[x,y];moved=false;hide();try{if(!ac)initAudio();ac.resume()}catch(err){}
   cv.setPointerCapture(e.pointerId);
   if(onStrap(x,y)){mode='strap';return}
   const h=findHit(x,y);if(h){mode='hit';down.h=h;return}
@@ -575,7 +596,7 @@ function tipItems(){const c=S.cond,t=S.temp,a=[];if(c==='rain'||c==='storm')a.pu
 function ui(){$('tipline').textContent='היום כדאי: '+tipItems().join(' · ');
   for(const bt of $('conds').children)bt.setAttribute('aria-pressed',bt.dataset.k===S.cond);
   hourUI();$('to').textContent=S.temp+'°';$('temp').value=S.temp;
-  $('big').textContent=S.temp+'°';$('sub').textContent=`${S.city?S.city+' · ':''}${S.cond==='sun'?(isNight()?'לילה בהיר':'שמשי'):CONDS.find(x=>x[0]===S.cond)[1]}`;$('bLive').hidden=S.live;
+  $('big').textContent=S.temp+'°';const cn=S.cond==='sun'?(isNight()?'לילה בהיר':'שמשי'):CONDS.find(x=>x[0]===S.cond)[1];if(S.lapse&&lapseFC){const t=new Date(lapseT0.getTime()+lapseEl*3600e3),td=t.getDate()===new Date().getDate();$('sub').textContent=`תחזית ${td?'להיום':'למחר'} ${String(t.getHours()).padStart(2,'0')}:00 · ${cn}`}else $('sub').textContent=`${S.city?S.city+' · ':''}${cn}`;$('bLive').hidden=S.live;
   $('tip').innerHTML=tip();
 }
 $('conds').onclick=e=>{const k=e.target.dataset.k;if(k){S.cond=k;manual();birds.length=0;ui()}};
@@ -590,13 +611,13 @@ function manual(){if(S.live){S.live=false;$('live').textContent='מצב ידני
 const toH=t=>{const m=String(t).match(/T(\d+):(\d+)/);return m?+m[1]+m[2]/60:null};
 const hhmm=d=>d.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'});
 function solar(h){if(!SUN||SUN.rise==null||SUN.set==null)return h;const r=SUN.rise,t=SUN.set;return h<r?h*6.2/r:h<t?6.2+(h-r)*12.3/(t-r):18.5+(h-t)*5.4/(24-t)}
-function syncTime(){if(!S.live)return;const d=new Date();S.clock=d.getHours()+d.getMinutes()/60;S.hour=Math.min(23.9,solar(S.clock));ui()}
+function syncTime(){if(!S.live||S.lapse)return;const d=new Date();S.clock=d.getHours()+d.getMinutes()/60;S.hour=Math.min(23.9,solar(S.clock));ui()}
 function codeCond(c){return c>=95?'storm':(c>=71&&c<=77)||c===85||c===86?'snow':(c>=51&&c<=67)||(c>=80&&c<=82)?'rain':c>=2?'cloud':'sun'}
 let lastQ=null;
 async function fetchWeather(lat,lon,name){lastQ=[lat,lon,name];$('live').textContent='טוען מזג אוויר…';
-  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&daily=sunrise,sunset&timezone=auto&forecast_days=1`);
+  try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code&daily=sunrise,sunset,weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=6`);
     if(!r.ok)throw 0;const j=await r.json();S.temp=Math.round(j.current.temperature_2m);S.cond=codeCond(j.current.weather_code);S.city=name;cityScene=nearestScene(lat,lon);if(VIEW==='auto')setScene(cityScene);
-    SUN={rise:toH(j.daily.sunrise[0]),set:toH(j.daily.sunset[0])};S.live=true;S.lapse=false;$('bLapse').setAttribute('aria-pressed',false);birds.length=0;
+    SUN={rise:toH(j.daily.sunrise[0]),set:toH(j.daily.sunset[0])};FC=j;CUR={cond:S.cond,temp:S.temp};renderFC();S.live=true;S.lapse=false;$('bLapse').setAttribute('aria-pressed',false);birds.length=0;
     syncTime();ui();$('live').textContent=`מזג אוויר חי · עודכן ב־${hhmm(new Date())}`}
   catch(e){$('live').textContent='לא הצלחתי לטעון מזג אוויר. אפשר לבחור עיר או להשתמש במצב הידני.'}}
 async function placeName(lat,lon){try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=he`);const j=await r.json();return j.city||j.locality||'המיקום שלי'}catch(e){return 'המיקום שלי'}}
@@ -632,6 +653,11 @@ $('citySearch').onsubmit=async e=>{e.preventDefault();const q=$('cq').value.trim
   catch(err){out.textContent='החיפוש לא זמין כרגע.'}};
 applyView();
 $('snd').onclick=()=>toggle('sound');const _x=()=>{try{if(!ac)initAudio();ac.resume()}catch(err){}S.sound=!S.sound;$('snd').setAttribute('aria-pressed',S.sound)};
+let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('bInstall').hidden=false;$('instHint').hidden=true});
+$('bInstall').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(e){}instEv=null;$('bInstall').hidden=true};
+addEventListener('appinstalled',()=>{$('bInstall').hidden=true;$('instHint').textContent='האפליקציה מותקנת במחשב.';$('instHint').hidden=false});
+if(matchMedia('(display-mode: standalone)').matches){$('instHint').textContent='אתם בתוך האפליקציה.'}
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 layout();ui();requestAnimationFrame(loop);
 }
 </script>
